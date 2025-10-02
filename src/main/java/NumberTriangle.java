@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.ArrayList;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -88,7 +89,16 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
+        if (path.isEmpty()) {
+            return this.root;
+        }
+        char direction = path.charAt(0);
+        String rest = path.substring(1);
+        if (direction == 'l' && left != null) {
+            return left.retrieve(rest);
+        } else if (direction == 'r' && right != null) {
+            return right.retrieve(rest);
+        }
         return -1;
     }
 
@@ -110,19 +120,34 @@ public class NumberTriangle {
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
 
-        // TODO define any variables that you want to use to store things
 
+        ArrayList<ArrayList<NumberTriangle>> levels = new ArrayList<>();
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
         NumberTriangle top = null;
 
         String line = br.readLine();
         while (line != null) {
+            String[] parts = line.trim().split("\\s+");
+            ArrayList<NumberTriangle> currentRow = new ArrayList<>();
+            for (String p : parts) {
+                currentRow.add(new NumberTriangle(Integer.parseInt(p)));
+            }
 
+            if (!levels.isEmpty()) {
+                ArrayList<NumberTriangle> prevRow = levels.get(levels.size() - 1);
+                for (int i = 0; i < prevRow.size(); i++) {
+                    prevRow.get(i).left = currentRow.get(i);
+                    prevRow.get(i).right = currentRow.get(i + 1);
+                }
+            } else {
+                top = currentRow.get(0); // first row = root
+            }
+
+            levels.add(currentRow);
             // remove when done; this line is included so running starter code prints the contents of the file
             System.out.println(line);
 
-            // TODO process the line
 
             //read the next line
             line = br.readLine();
